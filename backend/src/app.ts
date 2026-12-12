@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
@@ -12,7 +13,7 @@ import { HealthController } from "./controllers/health.controller.js";
 import { ReceiptController } from "./controllers/receipt.controller.js";
 import { RefereeController } from "./controllers/referee.controller.js";
 import { WebhookController } from "./controllers/webhook.controller.js";
-import { buildAuthMiddleware, type PrivyTokenVerifier } from "./middleware/auth.js";
+import { buildAuthMiddleware, createPrivyVerifier, type PrivyTokenVerifier } from "./middleware/auth.js";
 import { registerErrorHandler } from "./middleware/errorHandler.js";
 import {
   buildCallbackHmacGuard,
@@ -28,11 +29,17 @@ import { registerV1Routes } from "./routes/index.js";
 import { AuthService } from "./services/auth.service.js";
 import { EscrowService } from "./services/escrow.service.js";
 import { type GithubAppGateway, GithubService } from "./services/github.service.js";
-import { type ChainRpcClient, IndexerService } from "./services/indexer.service.js";
+import {
+  type ChainRpcClient,
+  createBasePublicClient,
+  IndexerService
+} from "./services/indexer.service.js";
 import { RefereeService } from "./services/referee.service.js";
 import { SignerService } from "./services/signer.service.js";
 import { VaultService } from "./services/vault.service.js";
-import type { AppEnv } from "./utils/env.js";
+import { type AppEnv, getEnv } from "./utils/env.js";
+import { createLogger } from "./utils/logger.js";
+import { getPrismaClient } from "./utils/prisma.js";
 
 export interface AppDependencies {
   env: AppEnv;
@@ -165,4 +172,77 @@ export async function buildApp(deps: AppDependencies): Promise<{
   );
 
   return { app, signerService, indexerService, vaultService, refereeService };
+}
+
+let readyAppPromise: Promise<FastifyInstance> | null = null;
+
+async function buildReadyVercelApp(): Promise<FastifyInstance> {
+  const env = getEnv();
+  const logger = createLogger();
+  const prisma = getPrismaClient();
+  const privyVerifier = createPrivyVerifier(env.PRIVY_APP_ID, env.PRIVY_APP_SECRET);
+  const publicClient = createBasePublicClient({
+    chainId: env.CHAIN_ID,
+    primaryRpcUrl: env.BASE_RPC_URL,
+    fallbackRpcUrl: env.BASE_FALLBACK_RPC_URL
+  });
+
+  const { app } = await buildApp({
+    env,
+    prisma,
+    logger,
+    privyVerifier,
+    publicClient
+  });
+  await app.ready();
+  return app;
+}
+
+async function getReadyVercelApp(): Promise<FastifyInstance> {
+  if (!readyAppPromise) {
+    readyAppPromise = buildReadyVercelApp();
+  }
+  try {
+    return await readyAppPromise;
+  } catch (err) {
+    readyAppPromise = null;
+    throw err;
+  }
+}
+
+export default async function handler(
+  req: IncomingMessage,
+  res: ServerResponse
+): Promise<void> {
+  let app: FastifyInstance;
+  try {
+    app = await getReadyVercelApp();
+  } catch (err) {
+    console.error("Vercel Fastify initialization failed:", err);
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader("content-type", "application/json");
+      res.end(
+        JSON.stringify({
+          success: false,
+          error: {
+            code: "INTERNAL_ERROR",
+            message: "Backend initialization failed"
+          }
+        })
+      );
+    }
+    return;
+  }
+
+  await new Promise<void>((resolve) => {
+    const onDone = () => {
+      res.removeListener("finish", onDone);
+      res.removeListener("close", onDone);
+      resolve();
+    };
+    res.once("finish", onDone);
+    res.once("close", onDone);
+    app.server.emit("request", req, res);
+  });
 }
