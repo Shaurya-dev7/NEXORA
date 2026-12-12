@@ -1,4 +1,5 @@
 import type { RefereeRunStatus } from "@prisma/client";
+import { waitUntil } from "@vercel/functions";
 import type { Logger } from "pino";
 import type { RefereeRunRepository } from "../repositories/refereeRun.repository.js";
 import type { VaultRepository } from "../repositories/vault.repository.js";
@@ -69,6 +70,10 @@ export class RefereeService {
     this.scheduleAsync =
       config.scheduleAsync ??
       ((task) => {
+        if (process.env.VERCEL) {
+          waitUntil(task());
+          return;
+        }
         setImmediate(() => {
           void task();
         });

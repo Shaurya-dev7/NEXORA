@@ -1,3 +1,4 @@
+import type { FastifyInstance } from "fastify";
 import { buildApp } from "./app.js";
 import { createPrivyVerifier } from "./middleware/auth.js";
 import { createBasePublicClient } from "./services/indexer.service.js";
@@ -5,7 +6,7 @@ import { getEnv } from "./utils/env.js";
 import { createLogger } from "./utils/logger.js";
 import { disconnectPrisma, getPrismaClient } from "./utils/prisma.js";
 
-async function start(): Promise<void> {
+async function createServer(): Promise<FastifyInstance> {
   const env = getEnv();
   const logger = createLogger();
   const prisma = getPrismaClient();
@@ -24,6 +25,11 @@ async function start(): Promise<void> {
     publicClient
   });
 
+  if (process.env.VERCEL) {
+    await app.ready();
+    return app;
+  }
+
   const shutdown = async (signal: string) => {
     logger.info({ signal }, "Shutting down NEXORA backend");
     await app.close();
@@ -39,9 +45,13 @@ async function start(): Promise<void> {
     { port: env.PORT, chainId: env.CHAIN_ID, refereeAddress: signerService.getAddress() },
     "NEXORA backend listening"
   );
+
+  return app;
 }
 
-start().catch((err) => {
+const app = await createServer().catch((err) => {
   console.error("Fatal startup error:", err);
   process.exit(1);
 });
+
+export default app;
