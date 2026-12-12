@@ -1,0 +1,134 @@
+name: NEXORA CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  contracts:
+    name: Contracts (Foundry Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Run Forge Tests
+        working-directory: contracts
+        run: forge test -vvv
+
+      - name: Check Code Coverage
+        working-directory: contracts
+        run: forge coverage --report summary
+
+  slither:
+    name: Smart Contract Static Analysis (Slither)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Run Slither
+        uses: crytic/slither-action@v0.4.0
+        with:
+          target: contracts
+          slither-args: --config-file contracts/slither.config.json --filter-paths "lib|test" --exclude-informational
+
+  referee-runner:
+    name: Referee Runner (Typecheck & Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: referee-runner/package-lock.json
+      - name: Install, Typecheck, Test, Build
+        working-directory: referee-runner
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+
+  backend:
+    name: Backend (Typecheck, Prisma Validate, Tests, Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install, Validate, Typecheck, Test, Build
+        working-directory: backend
+        run: |
+          npm ci
+          npx prisma generate
+          npx prisma validate
+          npm run typecheck
+          npm test
+          npm run build
+
+  frontend:
+    name: Frontend (Typecheck, Tests, Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install, Typecheck, Test, Build
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:4000/api/v1
+          NEXT_PUBLIC_PRIVY_APP_ID: cl-placeholder-privy-app-id
+          NEXT_PUBLIC_CHAIN_ID: "84532"
+          NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS: "0x0000000000000000000000000000000000000000"
+          NEXT_PUBLIC_USDC_CONTRACT_ADDRESS: "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+
+  e2e:
+    name: Playwright E2E Smoke
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Playwright & Chromium
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Install Frontend & Build
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:4000/api/v1
+          NEXT_PUBLIC_PRIVY_APP_ID: cl-placeholder-privy-app-id
+          NEXT_PUBLIC_CHAIN_ID: "84532"
+          NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS: "0x0000000000000000000000000000000000000000"
+          NEXT_PUBLIC_USDC_CONTRACT_ADDRESS: "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+        run: |
+          npm ci
+          npm run build
+      - name: Run Playwright Smoke Tests
+        working-directory: tests/e2e
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3000
+        run: npx playwright test

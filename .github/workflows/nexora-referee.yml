@@ -1,0 +1,107 @@
+name: NEXORA Automated Technical Referee
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "RefereeRun UUID"
+        required: true
+        type: string
+      milestone_id:
+        description: "Milestone UUID"
+        required: true
+        type: string
+      repo_full_name:
+        description: "Target GitHub repository (owner/repo)"
+        required: true
+        type: string
+      commit_sha:
+        description: "Target commit SHA to verify"
+        required: true
+        type: string
+      runner_type:
+        description: "Test runner (PYTEST | JEST | FOUNDRY)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify-milestone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout NEXORA Referee Runner
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install referee-runner dependencies
+        working-directory: referee-runner
+        run: npm ci || npm install
+
+      - name: Checkout target developer commit
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.repo_full_name }}
+          ref: ${{ inputs.commit_sha }}
+          path: target-repo
+          token: ${{ secrets.NEXORA_TARGET_REPO_TOKEN || github.token }}
+
+      - name: Fetch single-use decrypted hidden test bundle (pre-sandbox)
+        env:
+          REFEREE_CALLBACK_SECRET: ${{ secrets.REFEREE_CALLBACK_SECRET }}
+          BACKEND_PUBLIC_URL: ${{ secrets.BACKEND_PUBLIC_URL }}
+          RUN_ID: ${{ inputs.run_id }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/nexora-bundle/hidden"
+          node -e '
+            const crypto = require("node:crypto");
+            const fs = require("node:fs");
+            const ts = Math.floor(Date.now() / 1000).toString();
+            const body = JSON.stringify({ commitSha: process.env.COMMIT_SHA });
+            const sig = "sha256=" + crypto.createHmac("sha256", process.env.REFEREE_CALLBACK_SECRET).update(`${ts}.${body}`).digest("hex");
+            fetch(`${process.env.BACKEND_PUBLIC_URL}/api/v1/referee/bundle/${process.env.RUN_ID}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Nexora-Timestamp": ts, "X-Nexora-Signature": sig },
+              body
+            }).then(async (r) => {
+              if (!r.ok) throw new Error(`Bundle fetch failed (${r.status}): ${await r.text()}`);
+              const json = await r.json();
+              fs.writeFileSync(`${process.env.RUNNER_TEMP}/nexora-bundle/weights.json`, JSON.stringify(json.data.weightsBps));
+              fs.writeFileSync(`${process.env.RUNNER_TEMP}/nexora-bundle/hidden.bin`, Buffer.from(json.data.hiddenTestsBase64, "base64"));
+            }).catch((e) => { console.error(e.message); process.exit(1); });
+          '
+          tar -xf "${RUNNER_TEMP}/nexora-bundle/hidden.bin" -C "${RUNNER_TEMP}/nexora-bundle/hidden" 2>/dev/null || \
+            cp "${RUNNER_TEMP}/nexora-bundle/hidden.bin" "${RUNNER_TEMP}/nexora-bundle/hidden/test_hidden.txt"
+
+      - name: Run isolated offline test sandbox (--network=none, 10m cap)
+        run: |
+          chmod +x referee-runner/run-tests.sh
+          bash referee-runner/run-tests.sh \
+            "${GITHUB_WORKSPACE}/target-repo" \
+            "${RUNNER_TEMP}/nexora-bundle/hidden" \
+            "${{ inputs.runner_type }}" \
+            "${RUNNER_TEMP}/nexora-bundle/results.json"
+
+      - name: Calculate deterministic score and post signed callback
+        if: always()
+        working-directory: referee-runner
+        env:
+          RESULTS_JSON_PATH: ${{ runner.temp }}/nexora-bundle/results.json
+          WEIGHTS_JSON_PATH: ${{ runner.temp }}/nexora-bundle/weights.json
+          CALLBACK_URL: ${{ secrets.BACKEND_PUBLIC_URL }}/api/v1/referee/callback
+          REFEREE_CALLBACK_SECRET: ${{ secrets.REFEREE_CALLBACK_SECRET }}
+          RUN_ID: ${{ inputs.run_id }}
+          MILESTONE_ID: ${{ inputs.milestone_id }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+        run: |
+          if [ -f "$RESULTS_JSON_PATH" ] && [ -f "$WEIGHTS_JSON_PATH" ]; then
+            npx tsx calculate-score.ts
+          fi
+          rm -rf "${RUNNER_TEMP}/nexora-bundle"

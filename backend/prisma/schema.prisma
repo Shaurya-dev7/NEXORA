@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  USER
+  ARBITER
+  ADMIN
+}
+
+enum MilestoneStatus {
+  DRAFT
+  FUNDED
+  VERIFYING
+  DISPUTED_NEGOTIATION
+  ARBITRATION_DEPOSIT
+  ARBITRATION_ACTIVE
+  COMPLETED
+  REFUNDED
+}
+
+enum RunnerType {
+  PYTEST
+  JEST
+  FOUNDRY
+}
+
+enum RefereeRunStatus {
+  QUEUED
+  RUNNING
+  PASSED
+  FAILED
+  TIMEOUT
+}
+
+enum DisputeLayer {
+  NEGOTIATION
+  ARBITRATION_DEPOSIT
+  ARBITRATION_ACTIVE
+  RESOLVED
+}
+
+model User {
+  id             String   @id @default(uuid()) @db.Uuid
+  privyDid       String   @unique @map("privy_did")
+  githubId       String?  @unique @map("github_id")
+  githubUsername String?  @map("github_username")
+  email          String?
+  walletAddress  String?  @unique @map("wallet_address")
+  role           UserRole @default(USER)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  clientEscrows    Escrow[]  @relation("ClientEscrows")
+  developerEscrows Escrow[]  @relation("DeveloperEscrows")
+  proposedDisputes Dispute[] @relation("ProposedBy")
+
+  @@index([walletAddress])
+  @@map("users")
+}
+
+model Escrow {
+  id                 String   @id @default(uuid()) @db.Uuid
+  onchainEscrowId    BigInt?  @unique @map("onchain_escrow_id")
+  clientId           String   @map("client_id") @db.Uuid
+  developerId        String?  @map("developer_id") @db.Uuid
+  developerWallet    String   @map("developer_wallet")
+  developerGithub    String?  @map("developer_github")
+  repoFullName       String   @map("repo_full_name")
+  repoInstallationId BigInt?  @map("repo_installation_id")
+  chainId            Int      @default(84532) @map("chain_id")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  client     User        @relation("ClientEscrows", fields: [clientId], references: [id])
+  developer  User?       @relation("DeveloperEscrows", fields: [developerId], references: [id])
+  milestones Milestone[]
+
+  @@index([repoFullName])
+  @@map("escrows")
+}
+
+model Milestone {
+  id                    String          @id @default(uuid()) @db.Uuid
+  escrowId              String          @map("escrow_id") @db.Uuid
+  onchainMilestoneId    BigInt?         @unique @map("onchain_milestone_id")
+  title                 String
+  amountUsdcUnits       BigInt          @map("amount_usdc_units")
+  minFloorBps           Int             @map("min_floor_bps")
+  challengeWindowSec    Int             @default(172800) @map("challenge_window_sec")
+  deadlineAt            DateTime        @map("deadline_at")
+  specHash              String          @map("spec_hash") @db.Char(66)
+  publicTestsHash       String          @map("public_tests_hash") @db.Char(66)
+  hiddenTestsHash       String          @map("hidden_tests_hash") @db.Char(66)
+  status                MilestoneStatus @default(DRAFT)
+  verifiedScoreBps      Int?            @map("verified_score_bps")
+  verifiedCommitSha     String?         @map("verified_commit_sha") @db.Char(40)
+  challengeDeadlineAt   DateTime?       @map("challenge_deadline_at")
+  negotiationDeadlineAt DateTime?       @map("negotiation_deadline_at")
+  updatedAt             DateTime        @updatedAt @map("updated_at")
+
+  escrow      Escrow       @relation(fields: [escrowId], references: [id], onDelete: Cascade)
+  testVault   TestVault?
+  refereeRuns RefereeRun[]
+  disputes    Dispute[]
+
+  @@index([status, deadlineAt])
+  @@map("milestones")
+}
+
+model TestVault {
+  id                  String     @id @default(uuid()) @db.Uuid
+  milestoneId         String     @unique @map("milestone_id") @db.Uuid
+  runnerType          RunnerType @map("runner_type")
+  weightsJson         Json       @map("weights_json")
+  encryptedHiddenBlob Bytes      @map("encrypted_hidden_blob")
+  iv                  Bytes
+  authTag             Bytes      @map("auth_tag")
+  purgedAt            DateTime?  @map("purged_at")
+
+  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+
+  @@map("test_vaults")
+}
+
+model RefereeRun {
+  id               String           @id @default(uuid()) @db.Uuid
+  milestoneId      String           @map("milestone_id") @db.Uuid
+  commitSha        String           @map("commit_sha") @db.Char(40)
+  prNumber         Int              @map("pr_number")
+  status           RefereeRunStatus @default(QUEUED)
+  scoreBps         Int?             @map("score_bps")
+  sanitizedLog     String?          @map("sanitized_log")
+  receiptNonce     BigInt?          @map("receipt_nonce")
+  refereeSignature String?          @map("referee_signature")
+  txHash           String?          @map("tx_hash") @db.Char(66)
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+
+  @@unique([milestoneId, commitSha])
+  @@map("referee_runs")
+}
+
+model Dispute {
+  id                 String       @id @default(uuid()) @db.Uuid
+  milestoneId        String       @map("milestone_id") @db.Uuid
+  layer              DisputeLayer @default(NEGOTIATION)
+  proposedDevBps     Int?         @map("proposed_dev_bps")
+  proposedBy         String?      @map("proposed_by") @db.Uuid
+  clientStaked       Boolean      @default(false) @map("client_staked")
+  devStaked          Boolean      @default(false) @map("dev_staked")
+  rulingEvidenceHash String?      @map("ruling_evidence_hash") @db.Char(66)
+  resolvedAt         DateTime?    @map("resolved_at")
+
+  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  proposer  User?     @relation("ProposedBy", fields: [proposedBy], references: [id])
+
+  @@map("disputes")
+}

@@ -1,0 +1,56 @@
+services:
+  - type: web
+    name: nexora-backend
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && npm run start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: CHAIN_ID
+        value: 84532
+      - key: REFEREE_WORKFLOW_FILE
+        value: nexora-referee.yml
+      - key: USDC_CONTRACT_ADDRESS
+        value: "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: BACKEND_PUBLIC_URL
+        sync: false
+      - key: BASE_RPC_URL
+        sync: false
+      - key: BASE_FALLBACK_RPC_URL
+        sync: false
+      - key: ESCROW_CONTRACT_ADDRESS
+        sync: false
+      - key: VAULT_MASTER_KEY
+        sync: false
+      - key: REFEREE_PRIVATE_KEY
+        sync: false
+      - key: REFEREE_CALLBACK_SECRET
+        sync: false
+      - key: PRIVY_APP_ID
+        sync: false
+      - key: PRIVY_APP_SECRET
+        sync: false
+      - key: GITHUB_APP_ID
+        sync: false
+      - key: GITHUB_PRIVATE_KEY
+        sync: false
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
+      - key: RUNNER_REPO_OWNER
+        sync: false
+      - key: RUNNER_REPO_NAME
+        sync: false

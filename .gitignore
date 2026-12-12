@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Next.js / Frontend
+frontend/.next/
+frontend/out/
+frontend/build/
+.vercel/
+
+# Backend & Runner
+backend/dist/
+backend/build/
+referee-runner/dist/
+*.tsbuildinfo
+
+# Prisma
+backend/prisma/*.db
+backend/prisma/*.db-journal
+
+# Foundry / Smart Contracts
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/lcov.info
+
+# Testing & Coverage
+coverage/
+playwright-report/
+test-results/
+
+# Logs & OS
+logs/
+*.log
+.DS_Store
+Thumbs.db
