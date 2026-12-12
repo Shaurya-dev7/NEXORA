@@ -1,11 +1,11 @@
 "use client";
 
-import { usePrivy } from "@privy-io/react-auth";
 import Link from "next/link";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
+import { useAppAuth } from "@/hooks/useAppAuth";
 import { useAuthSync } from "@/hooks/useAuthSync";
 import { useEscrowFunding } from "@/hooks/useEscrowFunding";
 import { nexoraApi, type EscrowDto } from "@/lib/api";
@@ -29,7 +29,7 @@ function bytesToBase64(bytes: Uint8Array): string {
 }
 
 export function CreateEscrowForm() {
-  const { authenticated, login, getAccessToken } = usePrivy();
+  const { authenticated, login, getAccessToken, authUnavailableMessage } = useAppAuth();
   const { isSyncing, syncError, retrySync, invalidateEscrows } = useAuthSync();
   const funding = useEscrowFunding();
 
@@ -543,6 +543,9 @@ export function CreateEscrowForm() {
         </div>
 
         {formError && <ErrorAlert title="Validation Error" message={formError} />}
+        {authUnavailableMessage && (
+          <ErrorAlert title="Authentication Not Configured" message={authUnavailableMessage} />
+        )}
 
         <div className="flex items-center justify-between border-t border-slate-200 pt-5">
           <p className="text-xs text-slate-500">

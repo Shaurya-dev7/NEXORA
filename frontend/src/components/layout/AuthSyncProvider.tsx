@@ -1,6 +1,5 @@
 "use client";
 
-import { usePrivy } from "@privy-io/react-auth";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
@@ -12,6 +11,7 @@ import {
   type ReactNode
 } from "react";
 import { useAccount } from "wagmi";
+import { useAppAuth } from "@/hooks/useAppAuth";
 import { nexoraApi, type UserDto } from "@/lib/api";
 
 export interface AuthSyncContextValue {
@@ -33,7 +33,7 @@ const AuthSyncContext = createContext<AuthSyncContextValue>({
 });
 
 export function AuthSyncProvider({ children }: { children: ReactNode }) {
-  const { ready, authenticated, user, getAccessToken } = usePrivy();
+  const { ready, authenticated, user, getAccessToken } = useAppAuth();
   const { address } = useAccount();
   const queryClient = useQueryClient();
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { usePrivy } from "@privy-io/react-auth";
 import Link from "next/link";
 import { useAccount } from "wagmi";
 import { MilestoneCard } from "@/components/escrow/MilestoneCard";
@@ -11,12 +10,13 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useAppAuth } from "@/hooks/useAppAuth";
 import { useAuthSync } from "@/hooks/useAuthSync";
 import { useEscrowDetail } from "@/hooks/useEscrows";
 import { truncateHex } from "@/lib/format";
 
 function EscrowDetailContent({ escrowId }: { escrowId: string }) {
-  const { ready, authenticated, login, user } = usePrivy();
+  const { ready, authenticated, login, user, authUnavailableMessage } = useAppAuth();
   const { address } = useAccount();
   const { isSyncing, isSynced, syncError, retrySync } = useAuthSync();
   const detailQuery = useEscrowDetail(escrowId);
@@ -25,15 +25,20 @@ function EscrowDetailContent({ escrowId }: { escrowId: string }) {
 
   if (ready && !authenticated) {
     return (
-      <EmptyState
-        title="Authentication required"
-        description="Sign in with Privy to view this escrow's milestones and on-chain status."
-        action={
-          <Button variant="primary" onClick={login}>
-            Sign in
-          </Button>
-        }
-      />
+      <div className="space-y-4">
+        <EmptyState
+          title="Authentication required"
+          description="Sign in with Privy to view this escrow's milestones and on-chain status."
+          action={
+            <Button variant="primary" onClick={login}>
+              Sign in
+            </Button>
+          }
+        />
+        {authUnavailableMessage && (
+          <ErrorAlert title="Authentication Not Configured" message={authUnavailableMessage} />
+        )}
+      </div>
     );
   }
 

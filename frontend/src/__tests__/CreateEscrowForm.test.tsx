@@ -3,11 +3,16 @@ import { describe, expect, it, vi } from "vitest";
 import { CreateEscrowForm } from "@/components/escrow/CreateEscrowForm";
 import { MAX_HIDDEN_ARCHIVE_BYTES } from "@/lib/format";
 
-vi.mock("@privy-io/react-auth", () => ({
-  usePrivy: () => ({
+vi.mock("@/hooks/useAppAuth", () => ({
+  useAppAuth: () => ({
+    ready: true,
     authenticated: true,
+    user: null,
     login: vi.fn(),
-    getAccessToken: vi.fn(async () => "mock-jwt")
+    logout: vi.fn(),
+    getAccessToken: vi.fn(async () => "mock-jwt"),
+    privyConfigured: true,
+    authUnavailableMessage: null
   })
 }));
 

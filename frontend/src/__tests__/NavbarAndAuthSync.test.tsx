@@ -29,8 +29,8 @@ const privyMockState = {
   }
 };
 
-vi.mock("@privy-io/react-auth", () => ({
-  usePrivy: () => privyMockState
+vi.mock("@/hooks/useAppAuth", () => ({
+  useAppAuth: () => privyMockState
 }));
 
 vi.mock("wagmi", () => ({

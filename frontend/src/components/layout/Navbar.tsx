@@ -1,6 +1,5 @@
 "use client";
 
-import { usePrivy } from "@privy-io/react-auth";
 import { Check, Copy, ExternalLink, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { baseSepolia } from "viem/chains";
 import { useAccount, useSwitchChain } from "wagmi";
 import { Button } from "@/components/ui/Button";
+import { useAppAuth } from "@/hooks/useAppAuth";
 import { useAuthSync } from "@/hooks/useAuthSync";
 import { ESCROW_CONTRACT_ADDRESS, isEscrowContractConfigured } from "@/lib/contracts";
 import { baseScanAddressUrl, truncateHex } from "@/lib/format";
@@ -19,7 +19,7 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { ready, authenticated, login, logout, user } = usePrivy();
+  const { ready, authenticated, login, logout, user } = useAppAuth();
   const { address, chainId, isConnected } = useAccount();
   const { switchChain, isPending: isSwitchingChain } = useSwitchChain();
   const { syncedUser } = useAuthSync();

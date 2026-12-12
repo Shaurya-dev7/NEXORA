@@ -1,6 +1,5 @@
 "use client";
 
-import { usePrivy } from "@privy-io/react-auth";
 import Link from "next/link";
 import { useState } from "react";
 import { useAccount } from "wagmi";
@@ -11,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useAppAuth } from "@/hooks/useAppAuth";
 import { useAuthSync } from "@/hooks/useAuthSync";
 import { useEscrowsList } from "@/hooks/useEscrows";
 import type { EscrowDto, MilestoneStatus } from "@/lib/api";
@@ -28,7 +28,7 @@ const STATUS_TONE: Record<MilestoneStatus, BadgeTone> = {
 };
 
 function DashboardContent() {
-  const { ready, authenticated, login, user } = usePrivy();
+  const { ready, authenticated, login, user, authUnavailableMessage } = useAppAuth();
   const { address } = useAccount();
   const { isSyncing, isSynced, syncError, retrySync } = useAuthSync();
   const escrowsQuery = useEscrowsList();
@@ -38,15 +38,20 @@ function DashboardContent() {
 
   if (ready && !authenticated) {
     return (
-      <EmptyState
-        title="Sign in to view your escrows"
-        description="Authenticate with GitHub, email, or an external wallet to manage client deposits and developer milestones."
-        action={
-          <Button variant="primary" onClick={login}>
-            Sign in with Privy
-          </Button>
-        }
-      />
+      <div className="space-y-4">
+        <EmptyState
+          title="Sign in to view your escrows"
+          description="Authenticate with GitHub, email, or an external wallet to manage client deposits and developer milestones."
+          action={
+            <Button variant="primary" onClick={login}>
+              Sign in with Privy
+            </Button>
+          }
+        />
+        {authUnavailableMessage && (
+          <ErrorAlert title="Authentication Not Configured" message={authUnavailableMessage} />
+        )}
+      </div>
     );
   }
 

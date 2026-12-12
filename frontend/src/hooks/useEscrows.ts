@@ -1,12 +1,12 @@
 "use client";
 
-import { usePrivy } from "@privy-io/react-auth";
 import { useQuery } from "@tanstack/react-query";
+import { useAppAuth } from "@/hooks/useAppAuth";
 import { useAuthSync } from "@/hooks/useAuthSync";
 import { nexoraApi } from "@/lib/api";
 
 export function useEscrowsList() {
-  const { ready, authenticated, getAccessToken } = usePrivy();
+  const { ready, authenticated, getAccessToken } = useAppAuth();
   const { syncedUser, isSynced } = useAuthSync();
 
   return useQuery({
@@ -22,7 +22,7 @@ export function useEscrowsList() {
 }
 
 export function useEscrowDetail(id: string) {
-  const { ready, authenticated, getAccessToken } = usePrivy();
+  const { ready, authenticated, getAccessToken } = useAppAuth();
   const { syncedUser, isSynced } = useAuthSync();
 
   return useQuery({

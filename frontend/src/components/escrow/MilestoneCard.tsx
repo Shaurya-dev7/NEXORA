@@ -1,6 +1,5 @@
 "use client";
 
-import { usePrivy } from "@privy-io/react-auth";
 import { waitForTransactionReceipt } from "@wagmi/core";
 import { ChevronDown, ChevronUp, ExternalLink, Flag } from "lucide-react";
 import Link from "next/link";
@@ -12,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
+import { useAppAuth } from "@/hooks/useAppAuth";
 import { useEscrowFunding } from "@/hooks/useEscrowFunding";
 import { nexoraApi, type MilestoneDto, type MilestoneStatus } from "@/lib/api";
 import {
@@ -60,7 +60,7 @@ export function MilestoneCard({
   onChainUpdated?: () => void;
 }) {
   const { address, chainId: walletChainId } = useAccount();
-  const { getAccessToken } = usePrivy();
+  const { getAccessToken } = useAppAuth();
   const { switchChainAsync } = useSwitchChain();
   const { writeContractAsync } = useWriteContract();
   const funding = useEscrowFunding();

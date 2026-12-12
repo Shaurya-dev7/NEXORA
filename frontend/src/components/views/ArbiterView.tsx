@@ -1,6 +1,5 @@
 "use client";
 
-import { usePrivy } from "@privy-io/react-auth";
 import { useQuery } from "@tanstack/react-query";
 import { waitForTransactionReceipt } from "@wagmi/core";
 import { useState } from "react";
@@ -13,6 +12,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useAppAuth } from "@/hooks/useAppAuth";
 import { useAuthSync } from "@/hooks/useAuthSync";
 import { nexoraApi } from "@/lib/api";
 import {
@@ -24,7 +24,7 @@ import { translateEvmError } from "@/lib/evmErrors";
 import { wagmiConfig } from "@/lib/wagmiConfig";
 
 function ArbiterContent() {
-  const { ready, authenticated, login, getAccessToken } = usePrivy();
+  const { ready, authenticated, login, getAccessToken, authUnavailableMessage } = useAppAuth();
   const { address, chainId } = useAccount();
   const { switchChainAsync } = useSwitchChain();
   const { syncedUser, isSyncing, isSynced, syncError, retrySync } = useAuthSync();
@@ -54,15 +54,20 @@ function ArbiterContent() {
 
   if (ready && !authenticated) {
     return (
-      <EmptyState
-        title="Technical Arbiter Sign-In Required"
-        description="Sign in with your authorized Technical Arbiter Privy account to inspect Layer 4 disputes."
-        action={
-          <Button variant="primary" onClick={login}>
-            Sign in
-          </Button>
-        }
-      />
+      <div className="space-y-4">
+        <EmptyState
+          title="Technical Arbiter Sign-In Required"
+          description="Sign in with your authorized Technical Arbiter Privy account to inspect Layer 4 disputes."
+          action={
+            <Button variant="primary" onClick={login}>
+              Sign in
+            </Button>
+          }
+        />
+        {authUnavailableMessage && (
+          <ErrorAlert title="Authentication Not Configured" message={authUnavailableMessage} />
+        )}
+      </div>
     );
   }
 
