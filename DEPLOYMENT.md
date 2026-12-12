@@ -84,12 +84,12 @@ Record the deployed `NexoraEscrow` contract address from `contracts/broadcast/De
 ## 4. Frontend Deployment (Cloudflare Pages / Vercel)
 
 ### Option A — Cloudflare Pages (Recommended before collecting commercial 1.5% fees)
-- Root directory: `frontend`
+- Root directory: `frontend` (includes `frontend/.npmrc` with `legacy-peer-deps=true` for Privy's optional Solana peer dependency tree)
 - Build command: `npm ci && npm run build`
 - Framework preset: `Next.js` (or `@cloudflare/next-on-pages` if targeting edge runtime; ensure `NEXT_PUBLIC_*` env vars are configured at build time).
 
 ### Option B — Vercel (Demo / Non-Commercial Testnet Only)
-- Root directory: `frontend` (uses [frontend/vercel.json](frontend/vercel.json) security headers).
+- Root directory: `frontend` (uses [frontend/vercel.json](frontend/vercel.json) security headers and `frontend/.npmrc`).
 - Set `NEXT_PUBLIC_API_BASE_URL` (e.g. `https://<render-host>/api/v1`), `NEXT_PUBLIC_PRIVY_APP_ID`, `NEXT_PUBLIC_CHAIN_ID=84532`, `NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS`, `NEXT_PUBLIC_USDC_CONTRACT_ADDRESS`.
 - Add the deployed frontend domain to **Privy Dashboard -> Allowed Origins** and Render `FRONTEND_URL`.
 

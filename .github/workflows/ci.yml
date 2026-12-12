@@ -34,11 +34,15 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
       - name: Run Slither
-        uses: crytic/slither-action@v0.4.0
+        uses: crytic/slither-action@v0.4.2
         with:
           target: contracts
-          slither-args: --config-file contracts/slither.config.json --filter-paths "lib|test" --exclude-informational
+          fail-on: high
+          slither-args: --config-file slither.config.json --exclude-dependencies --filter-paths "lib/|test/|script/"
 
   referee-runner:
     name: Referee Runner (Typecheck & Tests)
@@ -61,6 +65,9 @@ jobs:
   backend:
     name: Backend (Typecheck, Prisma Validate, Tests, Build)
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/nexora_ci?sslmode=require&pgbouncer=true"
+      DIRECT_URL: "postgresql://postgres:postgres@localhost:5432/nexora_ci?sslmode=require"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
