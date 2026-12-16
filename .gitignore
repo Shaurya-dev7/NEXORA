@@ -13,7 +13,7 @@ node_modules/
 frontend/.next/
 frontend/out/
 frontend/build/
-.vercel/
+.vercel
 
 # Backend & Runner
 backend/dist/
@@ -41,3 +41,6 @@ logs/
 *.log
 .DS_Store
 Thumbs.db
+
+.vercel
+.env*.local

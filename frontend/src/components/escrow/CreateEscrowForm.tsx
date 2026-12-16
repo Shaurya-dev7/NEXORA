@@ -213,34 +213,40 @@ export function CreateEscrowForm() {
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <p className="text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-sky-400">
                 {milestone.status === "FUNDED"
                   ? `Escrow Funded & Linked On-Chain (#${milestone.onchainMilestoneId ?? "?"})`
                   : "Draft Escrow Created & Encrypted Vault Pinned"}
               </p>
-              <h2 className="mt-1 text-lg font-semibold text-slate-900">
+              <h2 className="mt-1 text-lg font-semibold text-slate-950 dark:text-white">
                 {createdEscrow.repoFullName} — {milestone.title}
               </h2>
             </div>
             <Link
               href={`/escrows/${createdEscrow.id}`}
-              className="text-sm font-medium text-blue-700 hover:underline"
+              className="text-sm font-medium text-blue-700 hover:underline dark:text-sky-400"
             >
               Open Escrow Detail &rarr;
             </Link>
           </div>
-          <dl className="mt-4 grid gap-2 border-t border-slate-200 pt-4 text-xs sm:grid-cols-3">
+          <dl className="mt-4 grid gap-2 border-t border-blue-200/70 pt-4 text-xs sm:grid-cols-3 dark:border-blue-500/20">
             <div>
-              <dt className="text-slate-500">Spec Hash</dt>
-              <dd className="font-mono-hash truncate text-slate-800">{milestone.specHash}</dd>
+              <dt className="text-slate-500 dark:text-slate-400">Spec Hash</dt>
+              <dd className="font-mono-hash truncate text-slate-800 dark:text-slate-200">
+                {milestone.specHash}
+              </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Public Tests Hash</dt>
-              <dd className="font-mono-hash truncate text-slate-800">{milestone.publicTestsHash}</dd>
+              <dt className="text-slate-500 dark:text-slate-400">Public Tests Hash</dt>
+              <dd className="font-mono-hash truncate text-slate-800 dark:text-slate-200">
+                {milestone.publicTestsHash}
+              </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Hidden Tests Hash</dt>
-              <dd className="font-mono-hash truncate text-slate-800">{milestone.hiddenTestsHash}</dd>
+              <dt className="text-slate-500 dark:text-slate-400">Hidden Tests Hash</dt>
+              <dd className="font-mono-hash truncate text-slate-800 dark:text-slate-200">
+                {milestone.hiddenTestsHash}
+              </dd>
             </div>
           </dl>
         </Card>
@@ -304,12 +310,15 @@ export function CreateEscrowForm() {
       )}
       <form onSubmit={(e) => void handleSubmitDraft(e)} className="space-y-6" noValidate>
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-slate-950 dark:text-white">
             1. Repository & Counterparty
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="repoFullName" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="repoFullName"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 GitHub Repository (owner/repo)
               </label>
               <input
@@ -319,12 +328,15 @@ export function CreateEscrowForm() {
                 value={repoFullName}
                 onChange={(e) => setRepoFullName(e.target.value)}
                 placeholder="org/backend-service"
-                className="font-mono-hash mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="font-mono-hash mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
 
             <div>
-              <label htmlFor="developerWallet" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="developerWallet"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Developer Base Wallet Address
               </label>
               <input
@@ -334,12 +346,15 @@ export function CreateEscrowForm() {
                 value={developerWallet}
                 onChange={(e) => setDeveloperWallet(e.target.value)}
                 placeholder="0x..."
-                className="font-mono-hash mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="font-mono-hash mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
 
             <div>
-              <label htmlFor="developerGithub" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="developerGithub"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Developer GitHub Handle (optional)
               </label>
               <input
@@ -348,19 +363,22 @@ export function CreateEscrowForm() {
                 value={developerGithub}
                 onChange={(e) => setDeveloperGithub(e.target.value)}
                 placeholder="octocat"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
           </div>
         </div>
 
-        <div className="border-t border-slate-200 pt-6">
-          <h2 className="text-lg font-semibold text-slate-900">
+        <div className="border-t border-blue-200/70 pt-6 dark:border-blue-500/20">
+          <h2 className="text-lg font-semibold text-slate-950 dark:text-white">
             2. Milestone Terms & Challenge Window
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="milestoneTitle" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="milestoneTitle"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Milestone Title
               </label>
               <input
@@ -370,12 +388,15 @@ export function CreateEscrowForm() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Implement OAuth2 & Rate Limiter API"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
 
             <div>
-              <label htmlFor="amountUsdc" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="amountUsdc"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Milestone Amount (USDC, min 50)
               </label>
               <input
@@ -384,12 +405,15 @@ export function CreateEscrowForm() {
                 required
                 value={amountUsdc}
                 onChange={(e) => setAmountUsdc(e.target.value)}
-                className="font-mono-hash mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="font-mono-hash mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
 
             <div>
-              <label htmlFor="minFloorBps" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="minFloorBps"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Minimum Passing Floor (5000–10000 bps)
               </label>
               <input
@@ -399,12 +423,15 @@ export function CreateEscrowForm() {
                 max={10000}
                 value={minFloorBps}
                 onChange={(e) => setMinFloorBps(Number(e.target.value))}
-                className="font-mono-hash mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="font-mono-hash mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
 
             <div>
-              <label htmlFor="challengeWindowHours" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="challengeWindowHours"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Challenge Window (24h–168h)
               </label>
               <input
@@ -414,12 +441,15 @@ export function CreateEscrowForm() {
                 max={168}
                 value={challengeWindowHours}
                 onChange={(e) => setChallengeWindowHours(Number(e.target.value))}
-                className="font-mono-hash mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="font-mono-hash mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
 
             <div>
-              <label htmlFor="deadlineDays" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="deadlineDays"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Delivery Deadline (days from now)
               </label>
               <input
@@ -429,26 +459,29 @@ export function CreateEscrowForm() {
                 max={180}
                 value={deadlineDays}
                 onChange={(e) => setDeadlineDays(Number(e.target.value))}
-                className="font-mono-hash mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="font-mono-hash mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
           </div>
         </div>
 
-        <div className="border-t border-slate-200 pt-6">
-          <h2 className="text-lg font-semibold text-slate-900">
+        <div className="border-t border-blue-200/70 pt-6 dark:border-blue-500/20">
+          <h2 className="text-lg font-semibold text-slate-950 dark:text-white">
             3. Specification & Test Vault (Public + Encrypted Hidden)
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             <div>
-              <label htmlFor="runnerType" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="runnerType"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Test Runner
               </label>
               <select
                 id="runnerType"
                 value={runnerType}
                 onChange={(e) => setRunnerType(e.target.value as "PYTEST" | "JEST" | "FOUNDRY")}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               >
                 <option value="PYTEST">pytest (Python)</option>
                 <option value="JEST">jest (TypeScript/JS)</option>
@@ -457,7 +490,10 @@ export function CreateEscrowForm() {
             </div>
 
             <div>
-              <label htmlFor="publicWeightBps" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="publicWeightBps"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Public Weight (bps)
               </label>
               <input
@@ -471,12 +507,15 @@ export function CreateEscrowForm() {
                   setPublicWeightBps(val);
                   setHiddenWeightBps(10_000 - val);
                 }}
-                className="font-mono-hash mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="font-mono-hash mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
 
             <div>
-              <label htmlFor="hiddenWeightBps" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="hiddenWeightBps"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Hidden Weight (bps)
               </label>
               <input
@@ -486,14 +525,17 @@ export function CreateEscrowForm() {
                 max={9999}
                 value={hiddenWeightBps}
                 onChange={(e) => setHiddenWeightBps(Number(e.target.value))}
-                className="font-mono-hash mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="font-mono-hash mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
           </div>
 
           <div className="mt-4 space-y-4">
             <div>
-              <label htmlFor="specContent" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="specContent"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Technical Specification (pinned via SHA-256)
               </label>
               <textarea
@@ -503,12 +545,15 @@ export function CreateEscrowForm() {
                 value={specContent}
                 onChange={(e) => setSpecContent(e.target.value)}
                 placeholder="Describe exact API endpoints, acceptance criteria, and edge cases..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
 
             <div>
-              <label htmlFor="publicTestsContent" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="publicTestsContent"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Public Test Suite (visible to developer)
               </label>
               <textarea
@@ -518,22 +563,25 @@ export function CreateEscrowForm() {
                 value={publicTestsContent}
                 onChange={(e) => setPublicTestsContent(e.target.value)}
                 placeholder="def test_health_endpoint(): ..."
-                className="font-mono-hash mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-slate-900 focus:outline-none"
+                className="font-mono-hash mt-1 w-full rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/25 dark:border-blue-500/30 dark:bg-obsidian-950 dark:text-slate-100 dark:focus:border-sky-400"
               />
             </div>
 
             <div>
-              <label htmlFor="hiddenArchive" className="block text-sm font-medium text-slate-700">
+              <label
+                htmlFor="hiddenArchive"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+              >
                 Hidden Test Archive (AES-256-GCM Encrypted at Rest, max 10 MB)
               </label>
               <input
                 id="hiddenArchive"
                 type="file"
                 onChange={(e) => void handleHiddenFileChange(e)}
-                className="mt-1 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border file:border-slate-300 file:bg-slate-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-100"
+                className="mt-1 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border file:border-blue-200 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-blue-800 hover:file:bg-blue-100 dark:text-slate-300 dark:file:border-blue-500/30 dark:file:bg-obsidian-800 dark:file:text-sky-300 dark:hover:file:bg-obsidian-700"
               />
               {hiddenFileName && (
-                <p className="mt-1 text-xs text-emerald-700">
+                <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">
                   Loaded <span className="font-medium">{hiddenFileName}</span> (
                   {(hiddenFileSize / 1024).toFixed(1)} KB)
                 </p>
@@ -547,8 +595,8 @@ export function CreateEscrowForm() {
           <ErrorAlert title="Authentication Not Configured" message={authUnavailableMessage} />
         )}
 
-        <div className="flex items-center justify-between border-t border-slate-200 pt-5">
-          <p className="text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-blue-200/70 pt-5 dark:border-blue-500/20">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             1.5% platform fee applies strictly on released developer funds.
           </p>
           <Button type="submit" variant="primary" loading={submitting}>

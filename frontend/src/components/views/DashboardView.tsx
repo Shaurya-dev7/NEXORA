@@ -71,8 +71,13 @@ function DashboardContent() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Escrow Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="font-mono-hash text-xs font-semibold uppercase tracking-[0.16em] text-blue-700 dark:text-sky-400">
+            Base Sepolia Workspace
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl dark:text-white">
+            Escrow Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
             Track funded milestones, Referee runs, and Base Sepolia settlements.
           </p>
         </div>
@@ -82,7 +87,56 @@ function DashboardContent() {
         </Link>
       </div>
 
-      <div role="tablist" aria-label="Filter escrows by role" className="flex gap-2">
+      {escrowsQuery.isSuccess && escrowsQuery.data.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-blue-200/80 bg-white/85 p-3.5 shadow-sm dark:border-blue-500/20 dark:bg-obsidian-900/80">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Total Escrows
+            </p>
+            <p className="font-mono-hash mt-1 text-xl font-bold text-slate-950 dark:text-white">
+              {escrowsQuery.data.length}
+            </p>
+          </div>
+          <div className="rounded-xl border border-blue-200/80 bg-white/85 p-3.5 shadow-sm dark:border-blue-500/20 dark:bg-obsidian-900/80">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Active / Verifying
+            </p>
+            <p className="font-mono-hash mt-1 text-xl font-bold text-blue-700 dark:text-sky-300">
+              {
+                escrowsQuery.data.filter((e) =>
+                  e.milestones.some((m) => m.status === "FUNDED" || m.status === "VERIFYING")
+                ).length
+              }
+            </p>
+          </div>
+          <div className="rounded-xl border border-blue-200/80 bg-white/85 p-3.5 shadow-sm dark:border-blue-500/20 dark:bg-obsidian-900/80">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Disputed
+            </p>
+            <p className="font-mono-hash mt-1 text-xl font-bold text-amber-700 dark:text-amber-300">
+              {
+                escrowsQuery.data.filter((e) =>
+                  e.milestones.some((m) => m.status.includes("DISPUTED") || m.status.includes("ARBITRATION"))
+                ).length
+              }
+            </p>
+          </div>
+          <div className="rounded-xl border border-blue-200/80 bg-white/85 p-3.5 shadow-sm dark:border-blue-500/20 dark:bg-obsidian-900/80">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Settled
+            </p>
+            <p className="font-mono-hash mt-1 text-xl font-bold text-emerald-700 dark:text-emerald-300">
+              {
+                escrowsQuery.data.filter((e) =>
+                  e.milestones.every((m) => m.status === "COMPLETED")
+                ).length
+              }
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div role="tablist" aria-label="Filter escrows by role" className="flex flex-wrap gap-2">
         {(
           [
             { id: "all", label: "All Escrows" },
@@ -96,10 +150,10 @@ function DashboardContent() {
             type="button"
             aria-selected={roleTab === tab.id}
             onClick={() => setRoleTab(tab.id)}
-            className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all ${
               roleTab === tab.id
-                ? "bg-slate-900 text-white"
-                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "bg-blue-600 text-white shadow-sm shadow-blue-600/25 dark:bg-blue-500/25 dark:text-sky-300 dark:ring-1 dark:ring-blue-400/50"
+                : "border border-blue-200/80 bg-white/85 text-slate-700 hover:border-blue-400 hover:bg-blue-50 dark:border-blue-500/25 dark:bg-obsidian-900/80 dark:text-slate-300 dark:hover:border-blue-400/50 dark:hover:text-white"
             }`}
           >
             {tab.label}
@@ -171,18 +225,21 @@ function DashboardContent() {
             const firstStatus = escrow.milestones[0]?.status ?? "DRAFT";
 
             return (
-              <Card key={escrow.id} className="transition-colors hover:border-slate-300">
+              <Card
+                key={escrow.id}
+                className="card-3d-tilt transition-all hover:border-blue-400 dark:hover:border-blue-400/60"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2.5">
-                      <h2 className="font-mono-hash text-base font-semibold text-slate-900">
+                      <h2 className="font-mono-hash text-base font-semibold text-slate-950 dark:text-white">
                         {escrow.repoFullName}
                       </h2>
                       <Badge tone={STATUS_TONE[firstStatus]}>{firstStatus}</Badge>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                       Developer:{" "}
-                      <span className="font-mono-hash text-slate-700">
+                      <span className="font-mono-hash text-slate-800 dark:text-slate-200">
                         {truncateHex(escrow.developerWallet)}
                       </span>{" "}
                       &middot; {escrow.milestones.length} milestone(s)
@@ -191,10 +248,12 @@ function DashboardContent() {
 
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="font-mono-hash text-sm font-semibold text-slate-900">
+                      <p className="font-mono-hash text-sm font-semibold text-blue-700 dark:text-sky-300">
                         {formatUsdc(totalUnits)}
                       </p>
-                      <p className="text-xs text-slate-500">Chain {escrow.chainId}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Chain {escrow.chainId}
+                      </p>
                     </div>
                     <Link href={`/escrows/${escrow.id}`}>
                       <Button variant="secondary">Inspect</Button>

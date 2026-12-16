@@ -234,7 +234,9 @@ export function MilestoneCard({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h3 className="text-lg font-semibold text-slate-900">{milestone.title}</h3>
+            <h3 className="text-lg font-semibold text-slate-950 dark:text-white">
+              {milestone.title}
+            </h3>
             <Badge tone={STATUS_TONE[milestone.status]}>{milestone.status}</Badge>
             {milestone.status === "VERIFYING" && milestone.challengeDeadlineAt && (
               <ChallengeCountdown
@@ -251,7 +253,7 @@ export function MilestoneCard({
               />
             )}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Deadline: {new Date(milestone.deadlineAt).toLocaleString()} &middot; Min Floor:{" "}
             {formatBpsPercent(milestone.minFloorBps)} &middot; Challenge Window:{" "}
             {Math.round(milestone.challengeWindowSec / 3600)}h
@@ -259,33 +261,42 @@ export function MilestoneCard({
         </div>
 
         <div className="text-right">
-          <p className="font-mono-hash text-lg font-semibold text-slate-900">
+          <p className="font-mono-hash text-lg font-semibold text-blue-700 dark:text-sky-300">
             {formatUsdc(milestone.amountUsdcUnits)}
           </p>
           {milestone.onchainMilestoneId && (
-            <p className="font-mono-hash text-xs text-slate-500">
+            <p className="font-mono-hash text-xs text-slate-500 dark:text-slate-400">
               On-Chain ID #{milestone.onchainMilestoneId}
             </p>
           )}
         </div>
       </div>
 
-      <dl className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs sm:grid-cols-3">
+      <dl className="grid gap-3 rounded-xl border border-blue-200/70 bg-blue-50/45 p-3.5 text-xs sm:grid-cols-3 dark:border-blue-500/20 dark:bg-obsidian-950/80">
         <div>
-          <dt className="text-slate-500">Spec Hash</dt>
-          <dd className="font-mono-hash mt-0.5 text-slate-800" title={milestone.specHash}>
+          <dt className="text-slate-500 dark:text-slate-400">Spec Hash</dt>
+          <dd
+            className="font-mono-hash mt-0.5 text-slate-900 dark:text-slate-100"
+            title={milestone.specHash}
+          >
             {truncateHex(milestone.specHash, 10, 8)}
           </dd>
         </div>
         <div>
-          <dt className="text-slate-500">Public Tests Hash</dt>
-          <dd className="font-mono-hash mt-0.5 text-slate-800" title={milestone.publicTestsHash}>
+          <dt className="text-slate-500 dark:text-slate-400">Public Tests Hash</dt>
+          <dd
+            className="font-mono-hash mt-0.5 text-slate-900 dark:text-slate-100"
+            title={milestone.publicTestsHash}
+          >
             {truncateHex(milestone.publicTestsHash, 10, 8)}
           </dd>
         </div>
         <div>
-          <dt className="text-slate-500">Hidden Tests Hash</dt>
-          <dd className="font-mono-hash mt-0.5 text-slate-800" title={milestone.hiddenTestsHash}>
+          <dt className="text-slate-500 dark:text-slate-400">Hidden Tests Hash</dt>
+          <dd
+            className="font-mono-hash mt-0.5 text-slate-900 dark:text-slate-100"
+            title={milestone.hiddenTestsHash}
+          >
             {truncateHex(milestone.hiddenTestsHash, 10, 8)}
           </dd>
         </div>
@@ -505,7 +516,7 @@ export function MilestoneCard({
       )}
 
       {txHash && (
-        <div className="flex items-center gap-2 text-xs text-emerald-700">
+        <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400">
           <span>Transaction submitted:</span>
           <a
             href={baseScanTxUrl(txHash, chainId)}
@@ -519,11 +530,11 @@ export function MilestoneCard({
       )}
 
       {/* Collapsible Referee Run History */}
-      <div className="border-t border-slate-200 pt-4">
+      <div className="border-t border-blue-200/70 pt-4 dark:border-blue-500/20">
         <button
           type="button"
           onClick={() => setRunsExpanded((v) => !v)}
-          className="flex w-full items-center justify-between text-left text-sm font-medium text-slate-800"
+          className="flex w-full items-center justify-between text-left text-sm font-medium text-slate-900 dark:text-slate-100"
         >
           <span>Referee Runs ({milestone.refereeRuns.length})</span>
           {runsExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -532,14 +543,14 @@ export function MilestoneCard({
         {runsExpanded && (
           <div className="mt-3 space-y-2">
             {milestone.refereeRuns.length === 0 ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 No PR or commit submissions verified yet. Push code to trigger the Technical Referee.
               </p>
             ) : (
               milestone.refereeRuns.map((run) => (
                 <div
                   key={run.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200/70 bg-blue-50/35 px-3 py-2 text-xs dark:border-blue-500/20 dark:bg-obsidian-950/75"
                 >
                   <div className="flex items-center gap-2.5">
                     <Badge
@@ -553,11 +564,11 @@ export function MilestoneCard({
                     >
                       {run.status}
                     </Badge>
-                    <span className="font-mono-hash text-slate-700">
+                    <span className="font-mono-hash text-slate-700 dark:text-slate-300">
                       {run.commitSha.slice(0, 10)}
                     </span>
                     {run.scoreBps !== null && (
-                      <span className="font-medium text-slate-900">
+                      <span className="font-medium text-slate-950 dark:text-white">
                         {run.scoreBps} / 10000 bps ({formatBpsPercent(run.scoreBps)})
                       </span>
                     )}
@@ -565,7 +576,7 @@ export function MilestoneCard({
 
                   <Link
                     href={`/receipts/${run.id}`}
-                    className="font-medium text-blue-700 hover:underline"
+                    className="font-medium text-blue-700 hover:underline dark:text-sky-400"
                   >
                     View Receipt &rarr;
                   </Link>

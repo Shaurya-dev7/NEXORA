@@ -112,23 +112,25 @@ function EscrowDetailContent({ escrowId }: { escrowId: string }) {
         <div>
           <Link
             href="/dashboard"
-            className="text-xs font-medium text-slate-500 hover:text-slate-900"
+            className="text-xs font-medium text-blue-700 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-300"
           >
             &larr; Back to Dashboard
           </Link>
-          <div className="mt-2 flex items-center gap-3">
-            <h1 className="font-mono-hash text-2xl font-bold text-slate-900">
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <h1 className="font-mono-hash text-2xl font-bold text-slate-950 dark:text-white">
               {escrow.repoFullName}
             </h1>
             <Badge tone="blue">Chain {escrow.chainId}</Badge>
           </div>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
             Client:{" "}
-            <span className="font-mono-hash">
+            <span className="font-mono-hash text-slate-900 dark:text-slate-100">
               {escrow.client.walletAddress ? truncateHex(escrow.client.walletAddress) : "Pending"}
             </span>{" "}
             &middot; Developer:{" "}
-            <span className="font-mono-hash">{truncateHex(escrow.developerWallet)}</span>
+            <span className="font-mono-hash text-slate-900 dark:text-slate-100">
+              {truncateHex(escrow.developerWallet)}
+            </span>
           </p>
         </div>
       </div>

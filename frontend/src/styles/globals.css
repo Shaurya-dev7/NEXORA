@@ -3,19 +3,91 @@
 @tailwind utilities;
 
 :root {
-  --bg-page: #f8fafc;
+  color-scheme: light;
+  --bg-page: #f2f7ff;
   --bg-surface: #ffffff;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --border-subtle: #e2e8f0;
+  --bg-elevated: #e8f1ff;
+  --text-primary: #060b16;
+  --text-secondary: #334155;
+  --border-subtle: rgba(37, 99, 235, 0.16);
+  --accent-blue: #1d4ed8;
+  --accent-cyan: #0284c7;
+  --grid-line: rgba(37, 99, 235, 0.08);
+  --hero-radial: radial-gradient(circle at 75% 15%, rgba(37, 99, 235, 0.16), transparent 55%),
+    radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.12), transparent 50%);
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-page: #02050d;
+  --bg-surface: #070e1f;
+  --bg-elevated: #0c1732;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --border-subtle: rgba(59, 130, 246, 0.24);
+  --accent-blue: #3b82f6;
+  --accent-cyan: #38bdf8;
+  --grid-line: rgba(59, 130, 246, 0.08);
+  --hero-radial: radial-gradient(circle at 75% 15%, rgba(37, 99, 235, 0.28), transparent 55%),
+    radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.14), transparent 50%);
 }
 
 body {
   background-color: var(--bg-page);
+  background-image: var(--hero-radial);
   color: var(--text-primary);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 .font-mono-hash {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.bg-tech-grid {
+  background-size: 40px 40px;
+  background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.card-3d-tilt {
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease;
+}
+
+.card-3d-tilt:hover {
+  transform: perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-4px);
+}
+
+/* Global form controls inherit crisp blue/obsidian surfaces in both themes */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+textarea,
+select {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card-3d-tilt:hover {
+    transform: none;
+  }
 }

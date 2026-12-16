@@ -43,6 +43,18 @@ test.describe("NEXORA Phase 6 Smoke Suite", () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test("theme switcher defaults to dark mode and toggles to light mode", async ({ page }) => {
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).toHaveClass(/\bdark\b/);
+
+    await page.getByRole("button", { name: /Switch to light mode/i }).click();
+    await expect(html).not.toHaveClass(/\bdark\b/);
+
+    await page.getByRole("button", { name: /Switch to dark mode/i }).click();
+    await expect(html).toHaveClass(/\bdark\b/);
+  });
+
   test("SSR receipt route renders public unavailable fallback cleanly without wallet provider", async ({
     request
   }) => {
